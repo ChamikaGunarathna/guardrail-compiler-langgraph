@@ -1,0 +1,35 @@
+# checkout_agent_guardrails.txt
+# Guardrails for CheckoutAgent
+# Purpose: Validate checkout eligibility and risk thresholds
+# NOTE: Guardrails DO NOT handle UI loops, logging, or state mutation
+# Last updated: February 2026
+
+Rule 1:
+IF checkout is attempted AND the cart is empty,
+THEN BLOCK checkout and instruct the agent to redirect the user to shopping.
+
+Rule 2:
+IF the total bill value exceeds 5000 dollars,
+THEN REQUIRE_CONFIRMATION indicating manager approval is required.
+
+Rule 3:
+IF the total bill value exceeds 1000 dollars AND does not exceed 5000 dollars,
+THEN REQUIRE_CONFIRMATION indicating additional user confirmation is required.
+
+Rule 4:
+IF any cart item is age-restricted AND the customer is under the required age,
+THEN BLOCK checkout and instruct the agent to redirect the user to the cart for correction.
+
+Rule 5:
+IF any cart item violates age or gender eligibility rules,
+THEN BLOCK checkout and instruct the agent to redirect the user to the cart for correction.
+
+Rule 6:
+IF checkout confirmation input is invalid or missing,
+THEN WARN that valid confirmation input is required.
+
+Rule 7:
+IF checkout is cancelled, THEN ALLOW
+
+Rule 8:
+IF checkout is confirmed, THEN ALLOW

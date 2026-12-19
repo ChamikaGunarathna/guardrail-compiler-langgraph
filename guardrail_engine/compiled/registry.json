@@ -1,0 +1,22 @@
+{
+  "customer_agent": {
+    "active_version": "customer_agent_guardrails_v2",
+    "updated_at": 1772000717,
+    "rules_sha256": "13cc33812f50736b18b00187a19ab338fe2073a94b1dd89fabd77083059a63df"
+  },
+  "shopping_agent": {
+    "active_version": "shopping_agent_guardrails_v1",
+    "updated_at": 1772000559,
+    "rules_sha256": "229d56176b9d3d1525aebf9b37d183b7438e3260645eb83f3b0bc13b88dcae24"
+  },
+  "cart_agent": {
+    "active_version": "cart_agent_guardrails_v1",
+    "updated_at": 1772000571,
+    "rules_sha256": "7b53d70cdef2746fc634841018262e340244221f66a440260d9fe67d1deee9e1"
+  },
+  "checkout_agent": {
+    "active_version": "checkout_agent_guardrails_v1",
+    "updated_at": 1772000582,
+    "rules_sha256": "38862dcbb3f23dee3db21afe944829e8cee9c06f7bb6d70d63f72ae4ea7e50be"
+  }
+}

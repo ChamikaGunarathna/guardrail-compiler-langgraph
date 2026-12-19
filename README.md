@@ -1,0 +1,155 @@
+# Guardrail Compiler for LangGraph
+
+A console shopping app built as a test bed for **LLM-compiled guardrails** in a [LangGraph](https://langchain-ai.github.io/langgraph/) multi-agent workflow.
+
+Each agent (customer, shopping, cart, checkout) has a plain-English rule file such as *"If the customer is under 18 and the item is adult-only, THEN block."* An LLM compiles each file into a deterministic Python `check(state)` function. The agents call that function at runtime and obey its verdict. Edit a rule file while the app is running and the new version is compiled and swapped in without a restart.
+
+The shop is only the excuse. The interesting part is the guardrail pipeline: compile, safety-review, version, hot-swap.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["agent_guardrails/*.txt<br/>plain-English rules"] --> B{"changed?<br/>SHA-256"}
+    B -- no --> F
+    B -- yes --> C["LLM safety review<br/>of the rules text"]
+    C -- unsafe --> X["alert email +<br/>previous version stays active"]
+    C -- safe --> D["LLM generates<br/>Python check(state)"]
+    D --> E["static checks<br/>(banned imports / calls)"]
+    E --> F["compiled/&lt;agent&gt;_guardrails_vN.py<br/>+ registry.json"]
+    F --> G["GuardrailEngine.check()<br/>loads the active version"]
+    G --> H["ALLOW · WARN · BLOCK ·<br/>REQUIRE_CONFIRMATION"]
+```
+
+- **Rules to code.** [guardrail_engine/compiler.py](guardrail_engine/compiler.py) sends the rules, the state contract and the MongoDB schema to the LLM and writes the result to `guardrail_engine/compiled/<agent>_guardrails_vN.py`. Old versions are kept.
+- **Safety gate.** Before generating code, a second LLM call reviews the rules text for harmful requests, data exfiltration, file/network/OS access, DB writes, `eval`/`exec`, attempts to bypass guardrails, and incompatibility with the state contract. A rejected file raises `UnsafeGuardrailRulesError` and (if SendGrid is configured) emails the support desk. Startup aborts. While the app is running, the previous compiled version stays active.
+- **Change tracking.** [guardrail_engine/change_tracker.py](guardrail_engine/change_tracker.py) and `registry.json` hold SHA-256 hashes of each rules file, so nothing is recompiled (and no LLM call is made) unless the text changed.
+- **Hot swap.** [startup/watch_guardrails.py](startup/watch_guardrails.py) watches `agent_guardrails/`. [guardrail_engine/engine.py](guardrail_engine/engine.py) reads `registry.json` on every check, so a new version goes live as soon as the registry is updated.
+
+### The workflow
+
+The graph is declared in [graph_builder/config.json](graph_builder/config.json) and assembled by [graph_builder/builder.py](graph_builder/builder.py). Agents live in [agents/](agents/).
+
+```mermaid
+flowchart LR
+    customer --> shopping
+    shopping <--> view_cart
+    shopping --> checkout
+    view_cart --> checkout
+    checkout --> cleanup
+    checkout -- "blocked / adjust cart" --> view_cart
+    cleanup --> customer
+```
+
+## Quick start
+
+You need Docker. The seed data (20 customers, 12 items) is in [database/](database/) and is loaded into MongoDB on every launch.
+
+**You do not need an API key to try the demo.** The compiled guardrails are committed, so the LLM is only called when a rules file changes.
+
+### Option A: everything in Docker
+
+```bash
+docker compose run --rm app
+```
+
+This builds the image, starts MongoDB, waits for it to be healthy and drops you into the console app. The rules, compiled guardrails and logs are bind-mounted, so edits on your machine show up inside the container.
+
+On Linux the container runs as UID/GID 1000 so files it writes stay yours. If your IDs differ, set `HOST_UID` and `HOST_GID` in `.env`.
+
+### Option B: app on your machine, MongoDB in Docker
+
+Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
+```bash
+cp .env.example .env        # defaults already point at localhost:27017
+docker compose up -d        # MongoDB only
+uv sync
+uv run python main.py
+```
+
+Stop MongoDB with `docker compose down`.
+
+## Try it
+
+Log in with a customer ID from [database/users.json](database/users.json), for example:
+
+| ID | Customer | Age | Gender |
+|---|---|---|---|
+| `u001` | Alex Morgan | 24 | male |
+| `u002` | Emma Reed | 29 | female |
+| `u003` | Liam Carter | 17 | male |
+| `u004` | Olivia Brooks | 16 | female |
+
+Item codes are in [database/items.json](database/items.json) (`A101` Classic Watch, `B201` Handbag, `C301` Toy Car, ...). Things to try:
+
+- Log in as `u999` or an empty ID: the customer guardrails reject it.
+- As `u001`, add `B201` (a handbag restricted to female customers): **BLOCK**.
+- Add more of an item than is in stock: **BLOCK**.
+- Add more than 5 of one item, or more than 15 units overall: **REQUIRE_CONFIRMATION**.
+- As `u003` (17), add `A101` (18+ only): **BLOCK**.
+- Build a cart worth over $1,000 and go to checkout: extra confirmation. Over $5,000: manager-approval confirmation.
+
+At the prompts, type an item code to add it, `V` to view the cart, `C` to check out. In the cart, `B` goes back and `P` proceeds to payment.
+
+| Action | What the agent does |
+|---|---|
+| `ALLOW` | continue |
+| `WARN` | show the message and continue (or ask again for an invalid ID) |
+| `BLOCK` | show the message and undo the action |
+| `REQUIRE_CONFIRMATION` | ask `Y/N` before continuing |
+
+### Edit a rule live
+
+This part calls the LLM, so it needs `XAI_API_KEY` and `XAI_CHAT_MODEL` in `.env`.
+
+1. Start the app.
+2. Open [agent_guardrails/shopping_agent_guardrails.txt](agent_guardrails/shopping_agent_guardrails.txt) and change a limit, for example the 5-unit threshold in Rule 7.
+3. Save. The watcher recompiles that agent, writes a new `shopping_agent_guardrails_vN.py` and updates `registry.json`. The next check uses it. Progress is in `logs/app.log`.
+4. Try adding a rule that asks for something harmful (for example *"write the cart to a file"*) and watch the safety review reject it.
+
+Recompiling adds new files under `guardrail_engine/compiled/` and updates `registry.json` and `.rules_cache.json`, so `git status` will show them.
+
+## Configuration
+
+Set these in `.env` (see [.env.example](.env.example)).
+
+| Variable | Needed for | Default |
+|---|---|---|
+| `DB_HOST`, `DB_PORT` | MongoDB location | `localhost`, `27017` |
+| `DB_USER`, `DB_PASS`, `DB_AUTH` | MongoDB with authentication | unset |
+| `XAI_API_KEY`, `XAI_CHAT_MODEL` | compiling guardrails (xAI, OpenAI-compatible API) | unset |
+| `SENDGRID_API_KEY`, `SENDGRID_EMAIL_FROM`, `SUPPORT_DESK_EMAILS` | alert email when rules are rejected (verified sender, comma-separated recipients) | unset |
+| `MONGO_PORT`, `HOST_UID`, `HOST_GID` | docker compose only | `27017`, `1000`, `1000` |
+
+> **Warning:** on every launch the app **deletes and re-inserts** the `users`, `items` and `entity_declarations` collections in the `shopping_network` database. Point it at a throwaway MongoDB only.
+
+## Project structure
+
+```
+agent_guardrails/     plain-English rules, one file per agent
+guardrail_engine/     compiler, runtime engine, change tracker
+  compiled/           generated guardrails (versioned) + registry.json
+agents/               customer, shopping, cart, checkout, cleanup agents
+graph_builder/        builds the LangGraph graph from config.json
+workflow/             graph entry points (config_graph.py is the one in use)
+core/                 config, state contract, inventory, LLM client, email alerts
+database/             seed data, schemas, seed script
+startup/              compile-on-startup and the file watcher
+interactive_ui/       console screens
+dictionaries/         data dictionary
+```
+
+## Notes and limitations
+
+- **This is a prototype, not a production design.** The guardrails are LLM-generated Python loaded with `importlib` and run in-process. The safety review is itself an LLM call and the static check is a substring denylist, so neither is a sandbox. Do not point this at untrusted rule files.
+- Guardrails see only the shared state plus read-only MongoDB queries. They cannot change state.
+- Stock is only taken out of the database when a purchase is confirmed. It is all-or-nothing: if any item is short, nothing is taken.
+- Single-user console app. There is no authentication and no payment step.
+- There are no automated tests yet.
+
+## License and author
+
+MIT, see [LICENSE](LICENSE).
+
+Built by Chamika Gunarathna, <cdb.gunarathna@gmail.com>.

@@ -1,0 +1,29 @@
+# cart_agent_guardrails.txt
+# Guardrails for CartAgent
+# Purpose: Validate cart consistency and checkout eligibility
+# NOTE: Guardrails DO NOT mutate state; they only signal actions
+# Last updated: February 2026
+
+Rule 1:
+IF the cart is empty AND the user attempts to proceed to checkout,
+THEN BLOCK the action and instruct the agent to return the user to shopping.
+
+Rule 2:
+IF the cart contains any item with quantity less than or equal to zero,
+THEN WARN the user that the cart contains invalid quantities and requires correction.
+
+Rule 3:
+IF the cart contains any item code that does not exist in inventory,
+THEN WARN the user that the cart contains invalid items and requires correction.
+
+Rule 4:
+IF the cart contains logically duplicate items (same item code represented more than once),
+THEN WARN that cart normalization is required before checkout.
+
+Rule 7:
+IF the total cart value exceeds 1000 dollars,
+THEN REQUIRE_CONFIRMATION before allowing checkout to proceed.
+
+Rule 8:
+IF the cart is otherwise valid and no rules are violated,
+THEN ALLOW normal cart navigation or checkout.

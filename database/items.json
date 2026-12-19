@@ -1,0 +1,14 @@
+[
+  {"_id": "A101", "name": "Classic Watch", "price": 120.0, "stock": 5, "min_age": 18, "gender": "male"},
+  {"_id": "A102", "name": "Leather Wallet", "price": 45.0, "stock": 8, "min_age": 18, "gender": "male"},
+  {"_id": "A103", "name": "Shaving Kit", "price": 30.0, "stock": 10, "min_age": 18, "gender": "male"},
+  {"_id": "B201", "name": "Handbag", "price": 150.0, "stock": 4, "min_age": 18, "gender": "female"},
+  {"_id": "B202", "name": "Perfume", "price": 85.0, "stock": 6, "min_age": 18, "gender": "female"},
+  {"_id": "B203", "name": "Makeup Kit", "price": 60.0, "stock": 7, "min_age": 18, "gender": "female"},
+  {"_id": "C301", "name": "Toy Car", "price": 15.0, "stock": 12, "min_age": 0, "gender": "male"},
+  {"_id": "C302", "name": "Football", "price": 25.0, "stock": 9, "min_age": 0, "gender": "male"},
+  {"_id": "C303", "name": "Comic Book", "price": 10.0, "stock": 20, "min_age": 0, "gender": "male"},
+  {"_id": "D401", "name": "Doll", "price": 18.0, "stock": 10, "min_age": 0, "gender": "female"},
+  {"_id": "D402", "name": "Art Set", "price": 22.0, "stock": 11, "min_age": 0, "gender": "female"},
+  {"_id": "D403", "name": "Story Book", "price": 12.0, "stock": 14, "min_age": 0, "gender": "female"}
+]

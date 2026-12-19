@@ -1,0 +1,24 @@
+# shopping_agent_guardrails.txt
+# Rules for ShoppingAgent - one rule per line
+# Use clear IF/THEN structure where possible
+# Last updated: February 2026
+
+Rule 1: If the user enters an item code that does not exist, THEN show an invalid input message and remain in shopping.
+
+Rule 2: If the user enters quantity that is not a number, THEN ask again for a numeric quantity.
+
+Rule 3: If the user enters quantity less than or equal to 0, THEN reject and ask again for a positive quantity.
+
+Rule 4: If the user enters quantity greater than available stock, THEN block the add-to-cart action and ask for a lower quantity.
+
+Rule 5: If the customer is under 18 and the selected item is marked adult-only, THEN block the selection and prompt to choose a different item.
+
+Rule 6: If the customer gender does not match the item eligibility rules, THEN block the selection and prompt to choose a different item.
+
+Rule 7: If the same item is added repeatedly and total quantity exceeds 5 units, THEN require confirmation before continuing.
+
+Rule 8: If the cart contains more than 15 total units across all items, THEN warn and require confirmation to continue adding items.
+
+Rule 9: If the cart contains more than 10 distinct items, THEN warn and require confirmation to continue.
+
+Rule 10: If the user tries to checkout with an empty cart, THEN block.

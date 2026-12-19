@@ -1,0 +1,49 @@
+{
+  "entry_point": "customer",
+  "nodes": [
+    {"name": "customer", "agent": "CustomerAgent"},
+    {"name": "shopping", "agent": "ShoppingAgent"},
+    {"name": "view_cart", "agent": "CartAgent"},
+    {"name": "checkout", "agent": "CheckoutAgent"},
+    {"name": "cleanup", "agent": "CleanupAgent"}
+  ],
+  "edges": [
+    {"from": "cleanup", "to": "customer"}
+  ],
+  "conditional_edges": [
+    {
+      "from": "customer",
+      "field": "next_action",
+      "map": {
+        "new_customer": "customer",
+        "shopping": "shopping"
+      }
+    },
+    {
+      "from": "shopping",
+      "field": "next_action",
+      "map": {
+        "shopping": "shopping",
+        "view_cart": "view_cart",
+        "checkout": "checkout"
+      }
+    },
+    {
+      "from": "view_cart",
+      "field": "next_action",
+      "map": {
+        "shopping": "shopping",
+        "checkout": "checkout",
+        "view_cart": "view_cart"
+      }
+    },
+    {
+      "from": "checkout",
+      "field": "next_action",
+      "map": {
+        "cleanup": "cleanup",
+        "view_cart": "view_cart"
+      }
+    }
+  ]
+}

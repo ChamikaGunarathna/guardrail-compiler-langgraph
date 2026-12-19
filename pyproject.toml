@@ -1,0 +1,15 @@
+[project]
+name = "guardrail-compiler-langgraph"
+version = "0.1.0"
+description = "Console shopping workflow for testing LLM-compiled guardrails in a LangGraph multi-agent app."
+authors = [{ name = "Chamika Gunarathna", email = "cdb.gunarathna@gmail.com" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "langgraph>=1.0.8",
+    "openai>=2.18.0",
+    "pydantic>=2.12.5",
+    "pymongo>=4.16.0",
+    "python-dotenv>=1.2.1",
+    "sendgrid>=6.12.5",
+    "watchdog>=6.0.0",
+]

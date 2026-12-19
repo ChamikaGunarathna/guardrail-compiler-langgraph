@@ -1,0 +1,44 @@
+# docker compose up -d            -> MongoDB only (run the app on the host with uv)
+# docker compose run --rm app     -> MongoDB + the interactive console app
+name: guardrail-compiler-langgraph
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      # localhost only: this MongoDB has no authentication
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  app:
+    build: .
+    # only started by `docker compose run app`, never by a plain `docker compose up`
+    profiles: ["app"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # inside the compose network MongoDB is reachable as "mongo", whatever .env says
+      DB_HOST: mongo
+      DB_PORT: "27017"
+      DB_USER: ""
+      DB_PASS: ""
+      DB_AUTH: ""
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    # the app is an interactive console
+    stdin_open: true
+    tty: true
+    volumes:
+      # edit the rules on the host and the watcher recompiles them live
+      - ./agent_guardrails:/app/agent_guardrails
+      - ./guardrail_engine/compiled:/app/guardrail_engine/compiled
+      - ./logs:/app/logs

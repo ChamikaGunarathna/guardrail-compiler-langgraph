@@ -1,0 +1,14 @@
+# customer_agent_guardrails.txt
+# Rules for CustomerAgent - one rule per line
+# Use clear IF/THEN structure where possible
+# Last updated: February 2026
+
+Rule 1: If the customer ID is empty or only whitespace, THEN ask again for a valid ID.
+
+Rule 2: If the customer ID does not match the pattern u### (e.g., u001), THEN ask again for a valid ID.
+
+Rule 3: If the user tries to provide name, age, or gender instead of ID, THEN ask only for the customer ID.
+
+Rule 4: If the customer ID is provided, THEN proceed to the next step without requesting any other fields.
+
+Rule 5:If the customer ID is provided, THEN check from the mongodb database if it exist in the database. If it does not exist then BLOCK.

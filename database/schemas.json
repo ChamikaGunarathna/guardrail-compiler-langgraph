@@ -1,0 +1,60 @@
+{
+  "users": {
+    "fields": {
+      "_id": {
+        "name": "_id",
+        "type": "string",
+        "errorMessage": "User ID must match format u###"
+      },
+      "name": {
+        "name": "name",
+        "type": "string",
+        "errorMessage": "Name is required"
+      },
+      "age": {
+        "name": "age",
+        "type": "integer",
+        "errorMessage": "Age must be between 0 and 120"
+      },
+      "gender": {
+        "name": "gender",
+        "type": "string",
+        "errorMessage": "Gender must be male or female"
+      }
+    }
+  },
+  "items": {
+    "fields": {
+      "_id": {
+        "name": "_id",
+        "type": "string",
+        "errorMessage": "Item code must match format A101/B201/etc"
+      },
+      "name": {
+        "name": "name",
+        "type": "string",
+        "errorMessage": "Item name is required"
+      },
+      "price": {
+        "name": "price",
+        "type": "number",
+        "errorMessage": "Price must be zero or greater"
+      },
+      "stock": {
+        "name": "stock",
+        "type": "integer",
+        "errorMessage": "Stock must be zero or greater"
+      },
+      "min_age": {
+        "name": "min_age",
+        "type": "integer",
+        "errorMessage": "Minimum age must be zero or greater"
+      },
+      "gender": {
+        "name": "gender",
+        "type": "string",
+        "errorMessage": "Gender must be male or female"
+      }
+    }
+  }
+}

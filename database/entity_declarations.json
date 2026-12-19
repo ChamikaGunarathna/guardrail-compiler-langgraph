@@ -1,0 +1,135 @@
+[
+  {
+    "_id": "entity_users",
+    "entity": "users",
+    "status": "active",
+    "createdAt": "2026-02-10T00:00:00Z",
+    "entityDeclaration": {
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "errorMessage": "User ID must match format u###",
+          "pattern": "^u[0-9]{3}$",
+          "internalUse": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "errorMessage": "Name is required",
+          "minLength": 2,
+          "maxLength": 100,
+          "internalUse": false
+        },
+        {
+          "name": "age",
+          "type": "integer",
+          "required": true,
+          "errorMessage": "Age must be between 0 and 120",
+          "min": 0,
+          "max": 120,
+          "internalUse": false
+        },
+        {
+          "name": "gender",
+          "type": "string",
+          "required": true,
+          "errorMessage": "Gender must be male or female",
+          "pattern": "^(male|female)$",
+          "internalUse": false
+        }
+      ],
+      "relationships": [],
+      "constraints": {
+        "unique": ["_id"],
+        "indexes": [
+          {
+            "field": "name",
+            "type": "text"
+          }
+        ]
+      },
+      "metadata": {
+        "description": "Schema declaration for users collection",
+        "owner": "shopping_workflow_team",
+        "lastUpdatedBy": "system"
+      }
+    }
+  },
+  {
+    "_id": "entity_items",
+    "entity": "items",
+    "status": "active",
+    "createdAt": "2026-02-10T00:00:00Z",
+    "entityDeclaration": {
+      "fields": [
+        {
+          "name": "_id",
+          "type": "string",
+          "required": true,
+          "errorMessage": "Item code must match format A101/B201/etc",
+          "pattern": "^[A-Z][0-9]{3}$",
+          "internalUse": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "errorMessage": "Item name is required",
+          "minLength": 2,
+          "maxLength": 120,
+          "internalUse": false
+        },
+        {
+          "name": "price",
+          "type": "number",
+          "required": true,
+          "errorMessage": "Price must be zero or greater",
+          "min": 0,
+          "internalUse": false
+        },
+        {
+          "name": "stock",
+          "type": "integer",
+          "required": true,
+          "errorMessage": "Stock must be zero or greater",
+          "min": 0,
+          "internalUse": false
+        },
+        {
+          "name": "min_age",
+          "type": "integer",
+          "required": true,
+          "errorMessage": "Minimum age must be zero or greater",
+          "min": 0,
+          "internalUse": false
+        },
+        {
+          "name": "gender",
+          "type": "string",
+          "required": true,
+          "errorMessage": "Gender must be male or female",
+          "pattern": "^(male|female)$",
+          "internalUse": false
+        }
+      ],
+      "relationships": [],
+      "constraints": {
+        "unique": ["_id"],
+        "indexes": [
+          {
+            "field": "name",
+            "type": "text"
+          }
+        ]
+      },
+      "metadata": {
+        "description": "Schema declaration for items collection",
+        "owner": "shopping_workflow_team",
+        "lastUpdatedBy": "system"
+      }
+    }
+  }
+]

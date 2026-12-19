@@ -1,0 +1,12 @@
+{
+  "tables": {
+    "users": {
+      "purpose": "The users collection stores customer profiles used by the shopping workflow. It contains a stable customer identifier with demographic attributes that support routing, eligibility checks, and personalization decisions in the workflow.",
+      "relationships": {}
+    },
+    "items": {
+      "purpose": "The items collection stores the product catalog for the shopping workflow, including item code, name, price, stock level, minimum age requirement, and target gender. It is the source of truth for inventory display and cart/checkout validation.",
+      "relationships": {}
+    }
+  }
+}
