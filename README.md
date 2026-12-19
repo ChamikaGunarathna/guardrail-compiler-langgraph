@@ -8,7 +8,7 @@ The shop is only the excuse. The interesting part is the guardrail pipeline: com
 
 ## Example session
 
-Abridged from a real run (inventory screens and "Press Enter" prompts left out). Every `⛔`, `⚠️` and `✔` line below is a decision made by the compiled guardrails or the agent, not hard-coded in the UI.
+Abridged from a real run. The inventory grid is shown once here (the app redraws it before every prompt) and the "Press Enter" prompts are left out. Every `⛔`, `⚠️` and `✔` line is a decision made by the compiled guardrails or the agent, not hard-coded in the UI.
 
 ```text
 Enter customer ID: u999
@@ -16,6 +16,34 @@ Enter customer ID: u999
 
 Enter customer ID: u001                      # Alex Morgan, 24, male
 
+============== SHOPPING CONSOLE ==============
+Customer: Alex Morgan | Age: 24 | Gender: male
+==============================================
+
+================ AVAILABLE ITEMS ================
+
+----------------------+----------------------+----------------------+
+ A101                 | A102                 | A103                 |
+ Classic Watch        | Leather Wallet       | Shaving Kit          |
+ Qty: 5               | Qty: 8               | Qty: 10              |
+----------------------+----------------------+----------------------+
+ B201                 | B202                 | B203                 |
+ Handbag              | Perfume              | Makeup Kit           |
+ Qty: 4               | Qty: 6               | Qty: 7               |
+----------------------+----------------------+----------------------+
+ C301                 | C302                 | C303                 |
+ Toy Car              | Football             | Comic Book           |
+ Qty: 12              | Qty: 9               | Qty: 20              |
+----------------------+----------------------+----------------------+
+ D401                 | D402                 | D403                 |
+ Doll                 | Art Set              | Story Book           |
+ Qty: 10              | Qty: 11              | Qty: 14              |
+----------------------+----------------------+----------------------+
+
+Options:
+  [ITEM CODE] - Add item to cart
+  V - View Cart
+  C - Checkout
 Your choice: B201                            # a handbag, restricted to female customers
 Enter quantity: 1
 ⛔ Item B201 is restricted to female customers.
@@ -33,11 +61,29 @@ Enter quantity: 6
 ⚠️ Quantity for A102 exceeds 5 units. Please confirm to continue. Proceed? (Y/N): n
 
 Your choice: V
+
+================ YOUR CART ================
+
 Classic Watch x3 = $360.00
+
 TOTAL: $360.00
+
+Options:
+  B - Back to shopping
+  P - Proceed to Payment
 Your choice: P
+
+================ FINAL BILL ================
+
+Classic Watch x3 = $360.00
+
 GRAND TOTAL: $360.00
+
+Options:
+  Y - Confirm Purchase
+  N - Cancel
 Confirm purchase? y
+
 🎉 Purchase successful! Thank you for shopping.
 ```
 
