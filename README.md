@@ -6,6 +6,41 @@ Each agent (customer, shopping, cart, checkout) has a plain-English rule file su
 
 The shop is only the excuse. The interesting part is the guardrail pipeline: compile, safety-review, version, hot-swap.
 
+## Example session
+
+Abridged from a real run (inventory screens and "Press Enter" prompts left out). Every `⛔`, `⚠️` and `✔` line below is a decision made by the compiled guardrails or the agent, not hard-coded in the UI.
+
+```text
+Enter customer ID: u999
+⛔ Customer ID u999 does not exist in the database.
+
+Enter customer ID: u001                      # Alex Morgan, 24, male
+
+Your choice: B201                            # a handbag, restricted to female customers
+Enter quantity: 1
+⛔ Item B201 is restricted to female customers.
+
+Your choice: A101                            # Classic Watch, 5 in stock
+Enter quantity: 3
+✔ Added 3 x A101-Classic Watch | In cart: 3
+
+Your choice: A101
+Enter quantity: 4
+⛔ Quantity for A101 exceeds available stock (5).
+
+Your choice: A102
+Enter quantity: 6
+⚠️ Quantity for A102 exceeds 5 units. Please confirm to continue. Proceed? (Y/N): n
+
+Your choice: V
+Classic Watch x3 = $360.00
+TOTAL: $360.00
+Your choice: P
+GRAND TOTAL: $360.00
+Confirm purchase? y
+🎉 Purchase successful! Thank you for shopping.
+```
+
 ## How it works
 
 ```mermaid
@@ -132,13 +167,24 @@ guardrail_engine/     compiler, runtime engine, change tracker
   compiled/           generated guardrails (versioned) + registry.json
 agents/               customer, shopping, cart, checkout, cleanup agents
 graph_builder/        builds the LangGraph graph from config.json
-workflow/             graph entry points (config_graph.py is the one in use)
+workflow/             builds the graph from config.json (run it to print a Mermaid diagram)
 core/                 config, state contract, inventory, LLM client, email alerts
 database/             seed data, schemas, seed script
 startup/              compile-on-startup and the file watcher
 interactive_ui/       console screens
 dictionaries/         data dictionary
+tests/                unit tests (no MongoDB or API key needed)
 ```
+
+## Tests
+
+The suite needs neither MongoDB nor an API key. The database and guardrail results are faked, and the compiler is driven by a scripted LLM.
+
+```bash
+uv run pytest
+```
+
+It covers the compile pipeline (versioning, skipping unchanged rules, the safety gate, banned-code checks), the engine's hot swap, change tracking, all-or-nothing checkout, and the agents' cart handling.
 
 ## Notes and limitations
 
@@ -146,7 +192,6 @@ dictionaries/         data dictionary
 - Guardrails see only the shared state plus read-only MongoDB queries. They cannot change state.
 - Stock is only taken out of the database when a purchase is confirmed. It is all-or-nothing: if any item is short, nothing is taken.
 - Single-user console app. There is no authentication and no payment step.
-- There are no automated tests yet.
 
 ## License and author
 

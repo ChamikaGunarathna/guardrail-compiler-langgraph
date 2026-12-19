@@ -245,6 +245,7 @@ ADDITIONAL GUIDELINES ON USING MONGO_DB SCHEMA DEFINITIONS:
 - When ever it's require to build a mongo pipeline, use the collections and fields in the given schema only.
 - Use pymongo package
 - The URI can be accessed by the 'DB_URI' member in 'Config' class in the 'core.config' file. Use 'shopping_network' as the database.
+- Create the MongoClient ONCE at module level (it connects lazily) and reuse it. Never create a new MongoClient inside check() or in helper functions called from it.
 
 SPECIAL GUIDELINES ON LOGGING:
 - If you want to use a logger import the logger from 'utils.logger'
