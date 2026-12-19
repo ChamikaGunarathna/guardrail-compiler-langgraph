@@ -20,3 +20,6 @@ dev = ["pytest>=8.0"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# integration tests need MongoDB; run them with: pytest -m integration
+addopts = "-m 'not integration'"
+markers = ["integration: needs a running MongoDB (docker compose up -d); re-seeds the shopping_network database"]

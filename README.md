@@ -224,17 +224,27 @@ tests/                unit tests (no MongoDB or API key needed)
 
 ## Tests
 
-The suite needs neither MongoDB nor an API key. The database and guardrail results are faked, and the compiler is driven by a scripted LLM.
+Neither suite needs an API key.
+
+**Unit tests** need nothing running. The database and the guardrail verdicts are faked, and the compiler is driven by a scripted LLM. They cover the compile pipeline (versioning, skipping unchanged rules, the safety gate, banned-code checks), the engine's hot swap, change tracking, all-or-nothing checkout, and the agents' cart handling.
 
 ```bash
 uv run pytest
 ```
 
-It covers the compile pipeline (versioning, skipping unchanged rules, the safety gate, banned-code checks), the engine's hot swap, change tracking, all-or-nothing checkout, and the agents' cart handling.
+**Integration tests** run the real, committed guardrails against a real MongoDB loaded with the seed data. They check every rule line of the four agents, the stock queries, each agent, and a whole session through the LangGraph workflow driven by scripted keyboard input. They skip themselves when MongoDB is not reachable.
+
+```bash
+docker compose up -d
+uv run pytest -m integration
+```
+
+> **Warning:** every integration test re-seeds the `shopping_network` database, like launching the app does. Use a throwaway MongoDB.
+
+Two integration tests are marked `xfail`. They document a known gap: in the compiled checkout guardrails the $1000 and $5000 rules run before the age and gender rules, so a restricted cart worth over $1000 asks for confirmation instead of being blocked. The shopping guardrails already refuse those items when they are added, so it is hard to reach in practice. The marker is strict, so the tests start failing, and tell you to remove it, once the guardrails are fixed and recompiled.
 
 ## Notes and limitations
 
-- **This is a prototype, not a production design.** The guardrails are LLM-generated Python loaded with `importlib` and run in-process. The safety review is itself an LLM call and the static check is a substring denylist, so neither is a sandbox. Do not point this at untrusted rule files.
 - Guardrails see only the shared state plus read-only MongoDB queries. They cannot change state.
 - Stock is only taken out of the database when a purchase is confirmed. It is all-or-nothing: if any item is short, nothing is taken.
 - Single-user console app. There is no authentication and no payment step.
